@@ -1,0 +1,742 @@
+#:import FadeTransition kivy.uix.screenmanager.FadeTransition
+#:import dp kivy.metrics.dp
+
+<Label>:
+    font_name: "NotoSansSC-VariableFont_wght.ttf"
+
+<Button>:
+    font_name: "NotoSansSC-VariableFont_wght.ttf"
+
+ScreenManager:
+    transition: FadeTransition()
+    SplashScreen:
+        name: "splash"
+    MainScreen:
+        name: "main"
+
+# 启动页（视频由 main.py 动态添加）
+<SplashScreen>:
+    BoxLayout:
+        id: video_container   # SplashScreen 的直接子控件，确保 ids 可用
+        orientation: "vertical"
+        spacing: 0
+        padding: 0
+        canvas.before:
+            Color:
+                rgb: 0, 0, 0  # 黑色背景
+            Rectangle:
+                size: self.size
+                pos: self.pos
+
+<MainScreen>:
+    FloatLayout:
+        size_hint: 1, 1
+        canvas.before:
+            Color:
+                rgb: 1, 1, 1  # 白色背景
+            Rectangle:
+                size: self.size
+                pos: self.pos
+
+        # 主内容区 - 使用嵌套的ScreenManager
+        ScreenManager:
+            id: content_manager
+            size_hint: 1, 1
+            padding: [0, 60, 0, 80]  # 顶部留出60px给菜单栏，底部留出80px给菜单栏
+            transition: FadeTransition(duration=0.2)
+
+        # 顶部菜单栏（覆盖在内容上方）
+        BoxLayout:
+            size_hint: 1, None
+            height: 60
+            pos_hint: {"top": 1}
+            padding: [12, 8]
+            spacing: 8
+            canvas.before:
+                Color:
+                    rgb: 1, 1, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+            # 左侧：logo + 名称
+            BoxLayout:
+                orientation: "horizontal"
+                size_hint_x: 0.7
+                spacing: 8
+                padding: [6, 0]
+                Image:
+                    source: "icons/logo.png"
+                    size_hint: None, None
+                    size: 36, 36
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_y": 0.5}
+                Label:
+                    text: "PokeMoney"
+                    font_size: 20
+                    bold: True
+                    color: 0.1, 0.1, 0.1, 1
+                    halign: "left"
+                    valign: "middle"
+                    text_size: self.size
+
+            # 右侧：铃铛 + 头像
+            BoxLayout:
+                orientation: "horizontal"
+                size_hint_x: None
+                width: 90
+                spacing: 12
+                padding: [0, 0]
+                pos_hint: {"right": 1}
+                Image:
+                    source: "icons/service.png"  # 用于铃铛图标（可替换）
+                    size_hint: None, None
+                    size: 28, 28
+                    pos_hint: {"center_y": 0.5}
+                Image:
+                    source: "icons/account.png"  # 用户头像占位
+                    size_hint: None, None
+                    size: 36, 36
+                    pos_hint: {"center_y": 0.5}
+                    on_touch_down:
+                        if self.collide_point(*args[1].pos): root.select_tab("我的")
+
+        # 底部菜单栏
+        BoxLayout:
+            size_hint: 1, None
+            height: 80
+            pos_hint: {"x": 0, "y": 0}
+            spacing: 0
+            padding: [0, 0]
+            canvas.before:
+                Color:
+                    rgb: 0.95, 0.95, 0.95
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+            # 持仓（原 首页）
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 2
+                padding: 0
+                on_touch_down:
+                    if self.collide_point(*args[1].pos): root.select_tab("持仓")
+                canvas.before:
+                    Color:
+                        rgba: (1, 0.88, 0.68, 1) if root.selected_tab == "持仓" else (0, 0, 0, 0)
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Image:
+                    source: "icons/home.png"
+                    size_hint: None, None
+                    size: 48, 48
+                    pos_hint: {"center_x": 0.5}  # 水平居中
+                Label:
+                    text: "持仓"
+                    font_size: 14
+                    bold: True
+                    color: 0, 0, 0, 1
+                    halign: "center"
+                    text_size: self.width, None
+
+            # （已移除：行情）
+
+            # 自选
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 2
+                on_touch_down:
+                    if self.collide_point(*args[1].pos): root.select_tab("自选")
+                canvas.before:
+                    Color:
+                        rgba: (1, 0.88, 0.68, 1) if root.selected_tab == "自选" else (0, 0, 0, 0)
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Image:
+                    source: "icons/watchlist.png"
+                    size_hint: None, None
+                    size: 48, 48
+                    pos_hint: {"center_x": 0.5}
+                Label:
+                    text: "自选"
+                    font_size: 14
+                    bold: True
+                    color: 0, 0, 0, 1
+                    halign: "center"
+                    text_size: self.width, None
+
+            # AI管家（原 交易）
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 2
+                on_touch_down:
+                    if self.collide_point(*args[1].pos): root.select_tab("AI管家")
+                canvas.before:
+                    Color:
+                        rgba: (1, 0.88, 0.68, 1) if root.selected_tab == "AI管家" else (0, 0, 0, 0)
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                RelativeLayout:
+                    size_hint: 1, None
+                    height: 70
+                    Image:
+                        source: "icons/trade.png"
+                        size_hint: None, None
+                        size: 96, 96
+                        pos_hint: {"center_x": 0.5, "y": 0.25}  # 垂直略微超出底部菜单栏，水平居中
+                        Label:
+                            text: "AI管家"
+                            font_size: 16
+                            bold: True
+                            color: 0, 0, 0, 1
+                            size_hint: None, None
+                            size: self.parent.width, 20
+                            pos_hint: {"center_x": 0.5, "y":-0.75}  # 紧贴trade.png底部
+                            halign: "center"
+                            text_size: self.width, None
+
+            # 资讯
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 2
+                on_touch_down:
+                    if self.collide_point(*args[1].pos): root.select_tab("资讯")
+                canvas.before:
+                    Color:
+                        rgba: (1, 0.88, 0.68, 1) if root.selected_tab == "资讯" else (0, 0, 0, 0)
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Image:
+                    source: "icons/news.png"
+                    size_hint: None, None
+                    size: 48, 48
+                    pos_hint: {"center_x": 0.5}
+                Label:
+                    text: "资讯"
+                    font_size: 14
+                    bold: True
+                    color: 0, 0, 0, 1
+                    halign: "center"
+                    text_size: self.width, None
+
+            # （已移除：学习）
+
+            # 理财（原 我的）
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 2
+                on_touch_down:
+                    if self.collide_point(*args[1].pos): root.select_tab("理财")
+                canvas.before:
+                    Color:
+                        rgba: (1, 0.88, 0.68, 1) if root.selected_tab == "理财" else (0, 0, 0, 0)
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Image:
+                    source: "icons/mine.png"
+                    size_hint: None, None
+                    size: 48, 48
+                    pos_hint: {"center_x": 0.5}
+                Label:
+                    text: "理财"
+                    font_size: 14
+                    bold: True
+                    color: 0, 0, 0, 1
+                    halign: "center"
+                    text_size: self.width, None
+
+# ==================== 内容页面模板 ====================
+<HomeContent@Screen>:
+    name: "home_content"
+    BoxLayout:
+        orientation: "vertical"
+        Label:
+            text: "持仓"
+            font_size: 24
+
+<WealthContent@Screen>:
+    name: "wealth_content"
+    BoxLayout:
+        orientation: "vertical"
+        Label:
+            text: "理财"
+            font_size: 24
+
+# 已移除 MarketContent（行情）
+
+<WatchlistContent@Screen>:
+    name: "watchlist_content"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 12
+        padding: [12, 80, 12, 12]  # 顶部留出80px，内容整体下移
+        # 顶部推荐理财产品
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: 120
+            canvas.before:
+                Color:
+                    rgba: 0.98, 0.96, 0.88, 1
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [12]
+            Label:
+                id: recommend_label
+                text: root.recommend_text if hasattr(root, 'recommend_text') else '推荐理财产品'
+                font_size: 18
+                bold: True
+                color: 0.2, 0.2, 0.6, 1
+                halign: 'center'
+                valign: 'middle'
+                text_size: self.size
+        # 分隔线
+        Widget:
+            size_hint_y: None
+            height: 8
+        # 所有理财产品列表（分页）
+        BoxLayout:
+            orientation: "vertical"
+            spacing: 8
+            Label:
+                text: "全部理财产品"
+                font_size: 16
+                color: 0.1, 0.1, 0.1, 1
+                bold: True
+                size_hint_y: None
+                height: 32
+            ScrollView:
+                do_scroll_x: False
+                do_scroll_y: True
+                GridLayout:
+                    id: product_list
+                    cols: 1
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: 14
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: 40
+                spacing: 12
+                Button:
+                    text: '上一页'
+                    on_release: root.prev_page() if hasattr(root, 'prev_page') else None
+                Label:
+                    id: page_label
+                    text: root.page_text if hasattr(root, 'page_text') else '第1页'
+                    font_size: 14
+                    color: 0.3, 0.3, 0.3, 1
+                Button:
+                    text: '下一页'
+                    on_release: root.next_page() if hasattr(root, 'next_page') else None
+
+<TradeContent@AIChatScreen>:
+    name: "trade_content"
+    FloatLayout:
+        # 顶部：标题 + 清空会话
+        BoxLayout:
+            id: header_box
+            size_hint_y: None
+            height: 50
+            pos_hint: {'center_x': 0.5, 'top': 1}
+            spacing: 6
+            Label:
+                text: 'AI管家'
+                font_size: 20
+                bold: True
+                color: 0.1, 0.1, 0.1, 1
+                halign: 'center'
+                valign: 'middle'
+                text_size: self.size
+            Button:
+                text: '清空会话'
+                size_hint_x: None
+                width: 96
+                on_release: root.clear_messages()
+
+        # 消息列表：位于 header_box 下方
+        ScrollView:
+            id: scroll
+            size_hint: (1, None)
+            height: self.parent.height - header_box.height - 80
+            do_scroll_x: False
+            do_scroll_y: True
+            bar_width: 6
+            GridLayout:
+                id: message_box
+                cols: 1
+                size_hint_y: None
+                width: self.parent.width
+                height: self.minimum_height
+                row_force_default: False
+                spacing: 8
+                padding: [12, dp(8), 12, dp(8)]
+                # 聊天气泡样式，需在Python端动态添加如下结构：
+                # BoxLayout:
+                #     orientation: 'horizontal'
+                #     size_hint_y: None
+                #     height: self.minimum_height
+                #     Widget:  # 左侧空白（AI消息右对齐，用户消息左对齐）
+                #         size_hint_x: 0.15 if is_user else 0.05
+                #     BoxLayout:
+                #         orientation: 'vertical'
+                #         size_hint_x: 0.7
+                #         padding: [10, 8]
+                #         canvas.before:
+                #             Color:
+                #                 rgba: (0.2, 0.45, 0.9, 1) if is_user else (0.95, 0.95, 0.95, 1)
+                #             RoundedRectangle:
+                #                 size: self.size
+                #                 pos: self.pos
+                #                 radius: [12]
+                #         Label:
+                #             text: message_text
+                #             color: (1,1,1,1) if is_user else (0.1,0.1,0.1,1)
+                #             font_size: 16
+                #             text_size: self.width, None
+                #             halign: 'left'
+                #             valign: 'middle'
+                #     Widget:  # 右侧空白
+                #         size_hint_x: 0.15 if not is_user else 0.05
+
+        # 底部输入区：固定在内容区底部
+        BoxLayout:
+            id: input_box
+            size_hint_y: None
+            height: 48
+            spacing: 6
+            pos_hint: {'center_x': 0.5, 'y': 0.12}  # 定位在底部
+            canvas.before:
+                Color:
+                    rgba: 0.9, 0.9, 0.9, 1  # 输入框背景颜色
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [8]  # 圆角
+
+            TextInput:
+                id: user_input
+                hint_text: '向 AI 提问，例如：给我一段投资建议…'
+                multiline: False
+                on_text_validate: root.on_send_pressed()
+                background_color: (1, 1, 1, 1)  # 输入框背景为白色
+                foreground_color: (0, 0, 0, 1)  # 输入文本颜色
+                padding: [10, 10]  # 输入框内部填充
+                font_name: "NotoSansSC-VariableFont_wght.ttf"  # 支持中文字体
+
+            Button:
+                text: '发送'
+                size_hint_x: None
+                width: 96
+                on_release: root.on_send_pressed()
+
+        # 状态栏（用于显示加载/错误信息）
+        Label:
+            id: status_label
+            text: ''
+            size_hint_y: None
+            width: dp(360)
+            pos_hint: {'center_x': 0.5, 'y': 0.5}  # 显示在底部上方
+            height: 20
+            font_size: 12
+            color: 0.6, 0.6, 0.6, 1
+
+<NewsContent@Screen>:
+    name: "news_content"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 12
+        padding: [12, 100, 12, 100]
+        # 顶部推荐资讯
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: 120
+            canvas.before:
+                Color:
+                    rgba: 0.96, 0.98, 0.88, 1
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [12]
+            Label:
+                id: recommend_news_label
+                text: root.recommend_text if hasattr(root, 'recommend_text') else '推荐资讯'
+                font_size: 18
+                bold: True
+                color: 0.2, 0.2, 0.6, 1
+                halign: 'center'
+                valign: 'middle'
+                text_size: self.size
+        # 分隔线
+        Widget:
+            size_hint_y: None
+            height: 8
+        # 所有资讯列表（分页）
+        BoxLayout:
+            orientation: "vertical"
+            spacing: 8
+            Label:
+                text: "全部资讯"
+                font_size: 16
+                color: 0.1, 0.1, 0.1, 1
+                bold: True
+                size_hint_y: None
+                height: 32
+            ScrollView:
+                do_scroll_x: False
+                do_scroll_y: True
+                # 确保滚动区域占据剩余空间且底部留白，避免最后一条被分页栏遮挡
+                size_hint_y: 1
+                GridLayout:
+                    id: news_list
+                    cols: 1
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: 12
+                    padding: [6, 6, 6, 80]
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: 48
+                spacing: 12
+                Button:
+                    text: '上一页'
+                    on_release: root.prev_page() if hasattr(root, 'prev_page') else None
+                Label:
+                    id: news_page_label
+                    text: root.page_text if hasattr(root, 'page_text') else '第1页'
+                    font_size: 14
+                    color: 0.3, 0.3, 0.3, 1
+                Button:
+                    text: '下一页'
+                    on_release: root.next_page() if hasattr(root, 'next_page') else None
+
+# 已移除 LearnContent（学习）
+
+<MineContent@Screen>:
+    name: "mine_content"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 0
+        padding: 0
+
+        # 顶部卡片：背景 + 大头像 + 用户名 + 资产概览 + 快捷操作
+        BoxLayout:
+            size_hint_y: None
+            height: 200
+            padding: [16, 12]
+            canvas.before:
+                Color:
+                    rgb: 0.95, 0.95, 1
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [0, 0, 12, 12]
+
+            # 左：头像和名称
+            BoxLayout:
+                orientation: "horizontal"
+                size_hint_x: 0.6
+                spacing: 12
+                padding: [8, 0]
+
+                # 头像（圆形）
+                Widget:
+                    size_hint: None, None
+                    size: 96, 96
+                    canvas:
+                        PushMatrix
+                        Translate:
+                            xy: self.pos
+                        Ellipse:
+                            source: "images/mine.png"
+                            size: 96, 96
+                            pos: 0, 0
+                        PopMatrix
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 6
+                    Label:
+                        text: "奶龙大王"
+                        font_size: 22
+                        bold: True
+                        color: 0.2, 0.15, 0.45, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    Label:
+                        text: "用户ID: 10086"
+                        font_size: 14
+                        color: 0.35, 0.35, 0.35, 1
+
+            # 右：资产概览与快捷操作
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.4
+                spacing: 8
+
+                BoxLayout:
+                    orientation: 'horizontal'
+                    spacing: 8
+                    Label:
+                        text: "资产总额\n¥ 12,345.67"
+                        font_size: 16
+                        halign: 'left'
+                        valign: 'middle'
+                        text_size: self.size
+                    Label:
+                        text: "昨日收益\n¥ 123.45"
+                        font_size: 14
+                        halign: 'right'
+                        valign: 'middle'
+                        text_size: self.size
+
+                BoxLayout:
+                    orientation: 'horizontal'
+                    size_hint_y: None
+                    height: 36
+                    spacing: 8
+                    Button:
+                        text: '充值'
+                        background_normal: ''
+                        background_color: 0.2, 0.45, 0.9, 1
+                        color: 1,1,1,1
+                    Button:
+                        text: '提现'
+                        background_normal: ''
+                        background_color: 0.2, 0.8, 0.6, 1
+                        color: 1,1,1,1
+
+        # 分隔线
+        Widget:
+            size_hint_y: None
+            height: 8
+
+        # 下方：原先的菜单列表（滚动）
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            BoxLayout:
+                orientation: "vertical"
+                spacing: 0
+                padding: 0
+                size_hint_y: None
+                height: self.minimum_height
+                canvas.before:
+                    Color:
+                        rgb: 1, 1, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+                # 保留原有的菜单项（示例：我的资产、资产月报、交易记录等）
+                BoxLayout:
+                    orientation: "horizontal"
+                    size_hint: 1, None
+                    height: 60
+                    padding: 20, 0
+                    canvas.after:
+                        Color:
+                            rgb: 0.9, 0.9, 0.9
+                        Line:
+                            points: self.x + 20, self.y, self.x + self.width - 20, self.y
+                            width: 1
+                    Image:
+                        source: "icons/asset.png"
+                        size_hint: None, None
+                        size: 30, 30
+                        pos_hint: {"center_y": 0.5}
+                    Label:
+                        text: "我的资产"
+                        font_size: 18
+                        color: 0.2, 0.2, 0.2, 1
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+                        padding: 15, 0
+                    Label:
+                        text: ">"
+                        font_size: 20
+                        color: 0.6, 0.6, 0.6, 1
+                        size_hint: None, 1
+                        width: 30
+                        halign: "right"
+                        valign: "middle"
+
+                BoxLayout:
+                    orientation: "horizontal"
+                    size_hint: 1, None
+                    height: 60
+                    padding: 20, 0
+                    canvas.after:
+                        Color:
+                            rgb: 0.9, 0.9, 0.9
+                        Line:
+                            points: self.x + 20, self.y, self.x + self.width - 20, self.y
+                            width: 1
+                    Image:
+                        source: "icons/report.png"
+                        size_hint: None, None
+                        size: 30, 30
+                        pos_hint: {"center_y": 0.5}
+                    Label:
+                        text: "资产月报"
+                        font_size: 18
+                        color: 0.2, 0.2, 0.2, 1
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+                        padding: 15, 0
+                    Label:
+                        text: ">"
+                        font_size: 20
+                        color: 0.6, 0.6, 0.6, 1
+                        size_hint: None, 1
+                        width: 30
+                        halign: "right"
+                        valign: "middle"
+
+                BoxLayout:
+                    orientation: "horizontal"
+                    size_hint: 1, None
+                    height: 60
+                    padding: 20, 0
+                    canvas.after:
+                        Color:
+                            rgb: 0.9, 0.9, 0.9
+                        Line:
+                            points: self.x + 20, self.y, self.x + self.width - 20, self.y
+                            width: 1
+                    Image:
+                        source: "icons/transaction.png"
+                        size_hint: None, None
+                        size: 30, 30
+                        pos_hint: {"center_y": 0.5}
+                    Label:
+                        text: "交易记录"
+                        font_size: 18
+                        color: 0.2, 0.2, 0.2, 1
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+                        padding: 15, 0
+                    Label:
+                        text: ">"
+                        font_size: 20
+                        color: 0.6, 0.6, 0.6, 1
+                        size_hint: None, 1
+                        width: 30
+                        halign: "right"
+                        valign: "middle"
+
+                # 其余条目继续保留（可以根据需要调整/添加）
